@@ -1,0 +1,1373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FreeGram</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0e1621;
+            color: #e4e6eb;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a2332 0%, #0e1621 100%);
+        }
+
+        .auth-box {
+            background: #1c2633;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            width: 400px;
+        }
+
+        .auth-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #5b9bd5;
+            font-size: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #b0b3b8;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #3a4556;
+            border-radius: 6px;
+            background: #242f3d;
+            color: #e4e6eb;
+            font-size: 14px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #5b9bd5;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #5b9bd5;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #4a8bc2;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #5b9bd5;
+            color: #5b9bd5;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(91, 155, 213, 0.1);
+        }
+
+        .main-container {
+            display: none;
+            height: 100vh;
+            flex-direction: row;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: #1c2633;
+            border-right: 1px solid #3a4556;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #3a4556;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            color: #5b9bd5;
+            margin-bottom: 15px;
+        }
+
+        .new-chat-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .new-chat-btn {
+            background: #5b9bd5;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            flex: 1;
+            min-width: 70px;
+        }
+
+        .new-chat-btn:hover {
+            background: #4a8bc2;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #3a4556;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .chat-item:hover {
+            background: #242f3d;
+        }
+
+        .chat-item.active {
+            background: #2d3a4d;
+        }
+
+        .chat-item-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .chat-item-type {
+            font-size: 12px;
+            color: #b0b3b8;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0e1621;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #3a4556;
+            background: #1c2633;
+            cursor: pointer;
+        }
+
+        .chat-header h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .chat-header-info {
+            font-size: 12px;
+            color: #b0b3b8;
+        }
+
+        .invite-link {
+            display: inline-block;
+            background: #242f3d;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .invite-link:hover {
+            background: #2d3a4d;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            max-width: 70%;
+            word-wrap: break-word;
+            cursor: context-menu;
+        }
+
+        .message.own {
+            background: #5b9bd5;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.other {
+            background: #242f3d;
+            align-self: flex-start;
+        }
+
+        .message-username {
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #b0b3b8;
+        }
+
+        .message.own .message-username {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .message-content {
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .message-input-area {
+            padding: 20px;
+            border-top: 1px solid #3a4556;
+            background: #1c2633;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input-area input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #3a4556;
+            border-radius: 6px;
+            background: #242f3d;
+            color: #e4e6eb;
+        }
+
+        .message-input-area input:focus {
+            outline: none;
+            border-color: #5b9bd5;
+        }
+
+        .message-input-area input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: #5b9bd5;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .send-btn:hover {
+            background: #4a8bc2;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1c2633;
+            padding: 30px;
+            border-radius: 12px;
+            width: 400px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #5b9bd5;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+            color: #b0b3b8;
+        }
+
+        .empty-state {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #b0b3b8;
+            font-size: 18px;
+        }
+
+        .error {
+            color: #ff4444;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .success {
+            color: #44ff44;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .user-search-result {
+            padding: 10px;
+            background: #242f3d;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .user-search-result:hover {
+            background: #2d3a4d;
+        }
+
+        .link-display {
+            background: #242f3d;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            word-break: break-all;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-btn {
+            background: #5b9bd5;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #4a8bc2;
+        }
+        
+        .char-counter {
+            font-size: 12px;
+            color: #b0b3b8;
+            text-align: right;
+            margin-top: 4px;
+        }
+        
+        .char-counter.warning {
+            color: #ff9800;
+        }
+        
+        .char-counter.error {
+            color: #ff4444;
+        }
+
+        .context-menu {
+            position: fixed;
+            background: #1c2633;
+            border: 1px solid #3a4556;
+            border-radius: 8px;
+            padding: 8px 0;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            min-width: 180px;
+        }
+
+        .context-menu-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: #e4e6eb;
+            font-size: 14px;
+        }
+
+        .context-menu-item:hover {
+            background: #242f3d;
+        }
+
+        .context-menu-item.danger {
+            color: #ff4444;
+        }
+
+        .info-label {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <h1>FreeGram</h1>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label>Password (6-64 characters)</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <div class="form-group" id="secretWordsGroup" style="display: none;">
+                    <label>Secret Words</label>
+                    <input type="text" id="loginSecretWords" placeholder="Required for new IP">
+                </div>
+                <button class="btn" onclick="login()">Log In</button>
+                <button class="btn btn-secondary" onclick="showRegister()">Register</button>
+                <div class="error" id="loginError"></div>
+            </div>
+            <div id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label>Password (6-64 characters)</label>
+                    <input type="password" id="regPassword" placeholder="Create password" maxlength="64">
+                    <div class="char-counter" id="regPasswordCounter">0/64</div>
+                </div>
+                <div class="form-group">
+                    <label>Secret Words</label>
+                    <input type="text" id="regSecretWords" placeholder="For login from new IP">
+                </div>
+                <button class="btn" onclick="register()">Register</button>
+                <button class="btn btn-secondary" onclick="showLogin()">Back to Login</button>
+                <div class="error" id="registerError"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container" id="mainContainer">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>FreeGram</h2>
+                <div class="new-chat-buttons">
+                    <button class="new-chat-btn" onclick="openPrivateChatModal()">👤 Chat</button>
+                    <button class="new-chat-btn" onclick="openGroupModal()">👥 Group</button>
+                    <button class="new-chat-btn" onclick="openChannelModal()">📢 Channel</button>
+                    <button class="new-chat-btn" onclick="openJoinModal()">🔗 Join</button>
+                </div>
+            </div>
+            <div class="chat-list" id="chatList"></div>
+        </div>
+        <div class="chat-area">
+            <div class="chat-header" id="chatHeader" style="display: none;" oncontextmenu="showChatHeaderMenu(event)">
+                <h3 id="chatTitle">Select a chat</h3>
+                <div class="chat-header-info" id="chatInfo"></div>
+            </div>
+            <div class="messages-container" id="messagesContainer">
+                <div class="empty-state">Select a chat to start messaging</div>
+            </div>
+            <div class="message-input-area" id="messageInputArea" style="display: none;">
+                <input type="text" id="messageInput" placeholder="Enter message..." onkeypress="if(event.key==='Enter') sendMessage()">
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu" style="display: none;"></div>
+
+    <!-- Private Chat Modal -->
+    <div class="modal" id="privateChatModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closePrivateChatModal()">&times;</span>
+            <h3>New Private Chat</h3>
+            <div class="form-group">
+                <label>Find User</label>
+                <input type="text" id="userSearchInput" placeholder="Enter username" oninput="searchUsers()">
+            </div>
+            <div id="userSearchResults"></div>
+        </div>
+    </div>
+
+    <!-- Group Modal -->
+    <div class="modal" id="groupModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeGroupModal()">&times;</span>
+            <h3>Create Group</h3>
+            <div class="form-group">
+                <label>Group Name (5-64 characters)</label>
+                <input type="text" id="groupName" placeholder="Enter name" maxlength="64" oninput="updateCharCounter('groupName', 'groupNameCounter')">
+                <div class="char-counter" id="groupNameCounter">0/64</div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="groupPublic" onchange="toggleCustomLink('group')">
+                <label>Public Group</label>
+            </div>
+            <div class="form-group" id="groupCustomLinkGroup" style="display: none;">
+                <label>Custom Link (5-64 characters, letters, numbers and _ only)</label>
+                <input type="text" id="groupCustomLink" placeholder="e.g., mycoolgroup" maxlength="64" oninput="updateCharCounter('groupCustomLink', 'groupLinkCounter')">
+                <div class="char-counter" id="groupLinkCounter">0/64</div>
+            </div>
+            <button class="btn" onclick="createGroup()">Create</button>
+            <div class="error" id="groupError"></div>
+            <div id="groupLinkDisplay"></div>
+        </div>
+    </div>
+
+    <!-- Channel Modal -->
+    <div class="modal" id="channelModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeChannelModal()">&times;</span>
+            <h3>Create Channel</h3>
+            <div class="form-group">
+                <label>Channel Name (5-64 characters)</label>
+                <input type="text" id="channelName" placeholder="Enter name" maxlength="64" oninput="updateCharCounter('channelName', 'channelNameCounter')">
+                <div class="char-counter" id="channelNameCounter">0/64</div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="channelPublic" onchange="toggleCustomLink('channel')">
+                <label>Public Channel</label>
+            </div>
+            <div class="form-group" id="channelCustomLinkGroup" style="display: none;">
+                <label>Custom Link (5-64 characters, letters, numbers and _ only)</label>
+                <input type="text" id="channelCustomLink" placeholder="e.g., mynewschannel" maxlength="64" oninput="updateCharCounter('channelCustomLink', 'channelLinkCounter')">
+                <div class="char-counter" id="channelLinkCounter">0/64</div>
+            </div>
+            <button class="btn" onclick="createChannel()">Create</button>
+            <div class="error" id="channelError"></div>
+            <div id="channelLinkDisplay"></div>
+        </div>
+    </div>
+
+    <!-- Join Chat Modal -->
+    <div class="modal" id="joinModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeJoinModal()">&times;</span>
+            <h3>Join Chat</h3>
+            <div class="form-group">
+                <label>Invite Link</label>
+                <input type="text" id="joinLink" placeholder="Enter invite link">
+            </div>
+            <button class="btn" onclick="joinChat()">Join</button>
+            <div class="error" id="joinError"></div>
+            <div class="success" id="joinSuccess"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin + '/api';
+        let authToken = localStorage.getItem('token');
+        let currentUserId = localStorage.getItem('userId');
+        let currentUsername = localStorage.getItem('username');
+        let currentChatId = null;
+        let currentChatInfo = null;
+        let messageInterval = null;
+
+        if (authToken) {
+            loadApp();
+        }
+        
+        // Character counter
+        function updateCharCounter(inputId, counterId) {
+            const input = document.getElementById(inputId);
+            const counter = document.getElementById(counterId);
+            const length = input.value.length;
+            const max = input.maxLength || 64;
+            
+            counter.textContent = `${length}/${max}`;
+            
+            if (length < 5) {
+                counter.className = 'char-counter error';
+            } else if (length >= max - 10) {
+                counter.className = 'char-counter warning';
+            } else {
+                counter.className = 'char-counter';
+            }
+        }
+        
+        // Context menu
+        function showContextMenu(x, y, items) {
+            const menu = document.getElementById('contextMenu');
+            menu.innerHTML = '';
+            
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `context-menu-item ${item.danger ? 'danger' : ''}`;
+                div.textContent = item.text;
+                div.onclick = () => {
+                    hideContextMenu();
+                    item.action();
+                };
+                menu.appendChild(div);
+            });
+            
+            menu.style.left = x + 'px';
+            menu.style.top = y + 'px';
+            menu.style.display = 'block';
+        }
+        
+        function hideContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+        
+        document.addEventListener('click', hideContextMenu);
+        
+        async function showChatHeaderMenu(event) {
+            event.preventDefault();
+            
+            if (!currentChatInfo) return;
+            
+            const items = [];
+            
+            if (currentChatInfo.type === 'private') {
+                // Get chat info to check block status
+                try {
+                    const response = await fetch(`${API_URL}/chats/${currentChatId}/info`, {
+                        headers: { 'Authorization': authToken }
+                    });
+                    const info = await response.json();
+                    
+                    if (info.other_user_id) {
+                        if (info.is_blocked) {
+                            items.push({
+                                text: 'Розблокувати співрозмовника',
+                                action: () => unblockUser(info.other_user_id)
+                            });
+                        } else {
+                            items.push({
+                                text: 'Заблокувати співрозмовника',
+                                danger: true,
+                                action: () => blockUser(info.other_user_id)
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching chat info:', error);
+                }
+            }
+            
+            if (currentChatInfo.type === 'private') {
+                items.push({
+                    text: 'Видалити чат',
+                    danger: true,
+                    action: () => deleteChat(currentChatId)
+                });
+            } else if (currentChatInfo.type !== 'favorites') {
+                items.push({
+                    text: 'Вийти з чату',
+                    danger: true,
+                    action: () => leaveChat(currentChatId)
+                });
+            }
+            
+            if (items.length > 0) {
+                showContextMenu(event.clientX, event.clientY, items);
+            }
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const secretWords = document.getElementById('regSecretWords').value;
+
+            if (password.length < 6 || password.length > 64) {
+                document.getElementById('registerError').textContent = 'Пароль повинен бути 6-64 символів';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, secret_words: secretWords })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUserId = data.user_id;
+                    currentUsername = data.username;
+                    localStorage.setItem('token', authToken);
+                    localStorage.setItem('userId', currentUserId);
+                    localStorage.setItem('username', currentUsername);
+                    loadApp();
+                } else {
+                    document.getElementById('registerError').textContent = data.error;
+                }
+            } catch (error) {
+                document.getElementById('registerError').textContent = 'Помилка підключення';
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const secretWords = document.getElementById('loginSecretWords').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, secret_words: secretWords })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUserId = data.user_id;
+                    currentUsername = data.username;
+                    localStorage.setItem('token', authToken);
+                    localStorage.setItem('userId', currentUserId);
+                    localStorage.setItem('username', currentUsername);
+                    loadApp();
+                } else {
+                    document.getElementById('loginError').textContent = data.error;
+                    if (data.error.includes('Secret words')) {
+                        document.getElementById('secretWordsGroup').style.display = 'block';
+                    }
+                }
+            } catch (error) {
+                document.getElementById('loginError').textContent = 'Помилка підключення';
+            }
+        }
+
+        function loadApp() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'flex';
+            loadChats();
+        }
+
+        async function loadChats() {
+            try {
+                const response = await fetch(`${API_URL}/chats`, {
+                    headers: { 'Authorization': authToken }
+                });
+
+                const chats = await response.json();
+                const chatList = document.getElementById('chatList');
+                chatList.innerHTML = '';
+
+                chats.forEach(chat => {
+                    const chatItem = document.createElement('div');
+                    chatItem.className = 'chat-item';
+                    chatItem.onclick = () => openChat(chat);
+
+                    let typeLabel = '';
+                    if (chat.type === 'favorites') typeLabel = '⭐ Замітки';
+                    else if (chat.type === 'private') typeLabel = '💤 Особистий';
+                    else if (chat.type === 'group') typeLabel = '💥 Група';
+                    else if (chat.type === 'channel') typeLabel = '📢 Канал';
+
+                    chatItem.innerHTML = `
+                        <div class="chat-item-name">${chat.name}</div>
+                        <div class="chat-item-type">${typeLabel}</div>
+                    `;
+
+                    chatList.appendChild(chatItem);
+                });
+            } catch (error) {
+                console.error('Error loading chats:', error);
+            }
+        }
+
+        async function openChat(chat) {
+            currentChatId = chat.id;
+            currentChatInfo = chat;
+            
+            document.querySelectorAll('.chat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.chat-item').classList.add('active');
+
+            document.getElementById('chatHeader').style.display = 'block';
+            document.getElementById('chatTitle').textContent = chat.name;
+            
+            let infoHtml = '';
+            if (chat.invite_link) {
+                infoHtml = `Посилання: <span class="invite-link" onclick="copyInviteLink('${chat.invite_link}')">${chat.invite_link}</span>`;
+            }
+            
+            // Check if user can send messages
+            const canSend = chat.type !== 'channel' || chat.created_by == currentUserId;
+            
+            if (chat.type === 'channel' && chat.created_by != currentUserId) {
+                infoHtml += '<span class="info-label">Тільки перегляд</span>';
+            }
+            
+            document.getElementById('chatInfo').innerHTML = infoHtml;
+
+            const inputArea = document.getElementById('messageInputArea');
+            const messageInput = document.getElementById('messageInput');
+            const sendBtn = inputArea.querySelector('.send-btn');
+            
+            inputArea.style.display = 'flex';
+            messageInput.disabled = !canSend;
+            sendBtn.disabled = !canSend;
+            
+            if (!canSend) {
+                messageInput.placeholder = 'Тільки власник може писати в канал';
+            } else {
+                messageInput.placeholder = 'Введіть повідомлення...';
+            }
+
+            if (messageInterval) {
+                clearInterval(messageInterval);
+            }
+
+            await loadMessages();
+            messageInterval = setInterval(loadMessages, 2000);
+        }
+
+        async function loadMessages() {
+            if (!currentChatId) return;
+
+            try {
+                const response = await fetch(`${API_URL}/chats/${currentChatId}/messages`, {
+                    headers: { 'Authorization': authToken }
+                });
+
+                const messages = await response.json();
+                const container = document.getElementById('messagesContainer');
+                container.innerHTML = '';
+
+                messages.forEach(msg => {
+                    const messageDiv = document.createElement('div');
+                    const isOwn = msg.user_id == currentUserId;
+                    messageDiv.className = `message ${isOwn ? 'own' : 'other'}`;
+                    messageDiv.dataset.messageId = msg.id;
+                    messageDiv.dataset.userId = msg.user_id;
+
+                    const time = new Date(msg.timestamp).toLocaleTimeString('uk-UA', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+
+                    messageDiv.innerHTML = `
+                        ${!isOwn ? `<div class="message-username">${msg.username}</div>` : ''}
+                        <div class="message-content">${msg.content}</div>
+                        <div class="message-time">${time}</div>
+                    `;
+
+                    messageDiv.oncontextmenu = (e) => {
+                        e.preventDefault();
+                        showMessageContextMenu(e, msg.id, msg.content, isOwn);
+                    };
+
+                    container.appendChild(messageDiv);
+                });
+
+                container.scrollTop = container.scrollHeight;
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+
+        function showMessageContextMenu(event, messageId, content, isOwn) {
+            const items = [
+                {
+                    text: '📋 Копіювати',
+                    action: () => {
+                        navigator.clipboard.writeText(content).then(() => {
+                            console.log('Copied!');
+                        });
+                    }
+                }
+            ];
+
+            if (isOwn) {
+                items.push({
+                    text: '🗑️ Видалити',
+                    danger: true,
+                    action: () => deleteMessage(messageId)
+                });
+            }
+
+            showContextMenu(event.clientX, event.clientY, items);
+        }
+
+        async function deleteMessage(messageId) {
+            if (!confirm('Видалити це повідомлення?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/messages/${messageId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': authToken }
+                });
+
+                if (response.ok) {
+                    loadMessages();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Помилка видалення повідомлення');
+                }
+            } catch (error) {
+                console.error('Error deleting message:', error);
+                alert('Помилка видалення повідомлення');
+            }
+        }
+
+        async function blockUser(userId) {
+            if (!confirm('Заблокувати цього користувача? Ви не зможете обмінюватись повідомленнями.')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/users/${userId}/block`, {
+                    method: 'POST',
+                    headers: { 'Authorization': authToken }
+                });
+
+                if (response.ok) {
+                    alert('Користувача заблоковано');
+                    loadChats();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Помилка блокування');
+                }
+            } catch (error) {
+                console.error('Error blocking user:', error);
+                alert('Помилка блокування користувача');
+            }
+        }
+
+        async function unblockUser(userId) {
+            try {
+                const response = await fetch(`${API_URL}/users/${userId}/unblock`, {
+                    method: 'POST',
+                    headers: { 'Authorization': authToken }
+                });
+
+                if (response.ok) {
+                    alert('Користувача розблоковано');
+                    loadChats();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Помилка розблокування');
+                }
+            } catch (error) {
+                console.error('Error unblocking user:', error);
+                alert('Помилка розблокування користувача');
+            }
+        }
+
+        async function deleteChat(chatId) {
+            if (!confirm('Видалити цей чат? Він зникне лише у вас.')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/chats/${chatId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': authToken }
+                });
+
+                if (response.ok) {
+                    currentChatId = null;
+                    currentChatInfo = null;
+                    document.getElementById('chatHeader').style.display = 'none';
+                    document.getElementById('messageInputArea').style.display = 'none';
+                    document.getElementById('messagesContainer').innerHTML = '<div class="empty-state">Оберіть чат для початку спілкування</div>';
+                    loadChats();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Помилка видалення чату');
+                }
+            } catch (error) {
+                console.error('Error deleting chat:', error);
+                alert('Помилка видалення чату');
+            }
+        }
+
+        async function leaveChat(chatId) {
+            if (!confirm('Вийти з цього чату?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/chats/${chatId}/leave`, {
+                    method: 'POST',
+                    headers: { 'Authorization': authToken }
+                });
+
+                if (response.ok) {
+                    currentChatId = null;
+                    currentChatInfo = null;
+                    document.getElementById('chatHeader').style.display = 'none';
+                    document.getElementById('messageInputArea').style.display = 'none';
+                    document.getElementById('messagesContainer').innerHTML = '<div class="empty-state">Оберіть чат для початку спілкування</div>';
+                    loadChats();
+                } else {
+                    const data = await response.json();
+                    alert(data.error || 'Помилка виходу з чату');
+                }
+            } catch (error) {
+                console.error('Error leaving chat:', error);
+                alert('Помилка виходу з чату');
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const content = input.value.trim();
+
+            if (!content || !currentChatId) return;
+
+            try {
+                const response = await fetch(`${API_URL}/chats/${currentChatId}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken
+                    },
+                    body: JSON.stringify({ content })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    input.value = '';
+                    loadMessages();
+                } else {
+                    alert(data.error || 'Помилка відправки повідомлення');
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+            }
+        }
+
+        function openPrivateChatModal() {
+            document.getElementById('privateChatModal').style.display = 'flex';
+        }
+
+        function closePrivateChatModal() {
+            document.getElementById('privateChatModal').style.display = 'none';
+            document.getElementById('userSearchInput').value = '';
+            document.getElementById('userSearchResults').innerHTML = '';
+        }
+
+        async function searchUsers() {
+            const query = document.getElementById('userSearchInput').value.trim();
+            
+            if (query.length < 2) {
+                document.getElementById('userSearchResults').innerHTML = '';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/users/search?q=${encodeURIComponent(query)}`, {
+                    headers: { 'Authorization': authToken }
+                });
+
+                const users = await response.json();
+                const resultsDiv = document.getElementById('userSearchResults');
+                resultsDiv.innerHTML = '';
+
+                if (users.length === 0) {
+                    resultsDiv.innerHTML = '<div style="color: #b0b3b8; text-align: center; padding: 10px;">Нікого не знайдено</div>';
+                    return;
+                }
+
+                users.forEach(user => {
+                    const userDiv = document.createElement('div');
+                    userDiv.className = 'user-search-result';
+                    userDiv.textContent = user.username;
+                    userDiv.onclick = () => createPrivateChat(user.username);
+                    resultsDiv.appendChild(userDiv);
+                });
+            } catch (error) {
+                console.error('Error searching users:', error);
+            }
+        }
+
+        async function createPrivateChat(username) {
+            try {
+                const response = await fetch(`${API_URL}/chats/private`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken
+                    },
+                    body: JSON.stringify({ username })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    closePrivateChatModal();
+                    await loadChats();
+                } else {
+                    alert(data.error || 'Помилка створення чату');
+                }
+            } catch (error) {
+                console.error('Error creating private chat:', error);
+            }
+        }
+
+        function openGroupModal() {
+            document.getElementById('groupModal').style.display = 'flex';
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').style.display = 'none';
+            document.getElementById('groupName').value = '';
+            document.getElementById('groupPublic').checked = false;
+            document.getElementById('groupCustomLink').value = '';
+            document.getElementById('groupCustomLinkGroup').style.display = 'none';
+            document.getElementById('groupError').textContent = '';
+            document.getElementById('groupLinkDisplay').innerHTML = '';
+        }
+
+        function openChannelModal() {
+            document.getElementById('channelModal').style.display = 'flex';
+        }
+
+        function closeChannelModal() {
+            document.getElementById('channelModal').style.display = 'none';
+            document.getElementById('channelName').value = '';
+            document.getElementById('channelPublic').checked = false;
+            document.getElementById('channelCustomLink').value = '';
+            document.getElementById('channelCustomLinkGroup').style.display = 'none';
+            document.getElementById('channelError').textContent = '';
+            document.getElementById('channelLinkDisplay').innerHTML = '';
+        }
+
+        function toggleCustomLink(type) {
+            const checkbox = document.getElementById(`${type}Public`);
+            const linkGroup = document.getElementById(`${type}CustomLinkGroup`);
+            linkGroup.style.display = checkbox.checked ? 'block' : 'none';
+        }
+
+        async function createGroup() {
+            const name = document.getElementById('groupName').value.trim();
+            const isPublic = document.getElementById('groupPublic').checked;
+            const customLink = document.getElementById('groupCustomLink').value.trim();
+
+            if (name.length < 5 || name.length > 64) {
+                document.getElementById('groupError').textContent = 'Назва групи повинна бути 5-64 символів';
+                return;
+            }
+
+            if (isPublic && customLink) {
+                if (customLink.length < 5 || customLink.length > 64) {
+                    document.getElementById('groupError').textContent = 'Посилання повинно бути 5-64 символів';
+                    return;
+                }
+                if (!/^[a-zA-Z0-9_]+$/.test(customLink)) {
+                    document.getElementById('groupError').textContent = 'Посилання може містити лише літери, цифри та _';
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/chats/group`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken
+                    },
+                    body: JSON.stringify({ name, is_public: isPublic, custom_link: customLink })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('groupError').textContent = '';
+                    const linkDisplay = document.getElementById('groupLinkDisplay');
+                    linkDisplay.innerHTML = `
+                        <div class="link-display">
+                            <span>Посилання: ${data.invite_link}</span>
+                            <button class="copy-btn" onclick="copyToClipboard('${data.invite_link}')">Копіювати</button>
+                        </div>
+                    `;
+                    await loadChats();
+                } else {
+                    document.getElementById('groupError').textContent = data.error || 'Помилка створення групи';
+                }
+            } catch (error) {
+                console.error('Group creation error:', error);
+                document.getElementById('groupError').textContent = 'Помилка з\'єднання з сервером';
+            }
+        }
+
+        async function createChannel() {
+            const name = document.getElementById('channelName').value.trim();
+            const isPublic = document.getElementById('channelPublic').checked;
+            const customLink = document.getElementById('channelCustomLink').value.trim();
+
+            if (name.length < 5 || name.length > 64) {
+                document.getElementById('channelError').textContent = 'Назва каналу повинна бути 5-64 символів';
+                return;
+            }
+
+            if (isPublic && customLink) {
+                if (customLink.length < 5 || customLink.length > 64) {
+                    document.getElementById('channelError').textContent = 'Посилання повинно бути 5-64 символів';
+                    return;
+                }
+                if (!/^[a-zA-Z0-9_]+$/.test(customLink)) {
+                    document.getElementById('channelError').textContent = 'Посилання може містити лише літери, цифри та _';
+                    return;
+                }
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/chats/channel`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken
+                    },
+                    body: JSON.stringify({ name, is_public: isPublic, custom_link: customLink })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('channelError').textContent = '';
+                    const linkDisplay = document.getElementById('channelLinkDisplay');
+                    linkDisplay.innerHTML = `
+                        <div class="link-display">
+                            <span>Посилання: ${data.invite_link}</span>
+                            <button class="copy-btn" onclick="copyToClipboard('${data.invite_link}')">Копіювати</button>
+                        </div>
+                    `;
+                    await loadChats();
+                } else {
+                    document.getElementById('channelError').textContent = data.error || 'Помилка створення каналу';
+                }
+            } catch (error) {
+                console.error('Channel creation error:', error);
+                document.getElementById('channelError').textContent = 'Помилка з\'єднання з сервером';
+            }
+        }
+
+        function openJoinModal() {
+            document.getElementById('joinModal').style.display = 'flex';
+        }
+
+        function closeJoinModal() {
+            document.getElementById('joinModal').style.display = 'none';
+            document.getElementById('joinLink').value = '';
+            document.getElementById('joinError').textContent = '';
+            document.getElementById('joinSuccess').textContent = '';
+        }
+
+        async function joinChat() {
+            const link = document.getElementById('joinLink').value.trim();
+
+            if (!link) {
+                document.getElementById('joinError').textContent = 'Введіть посилання';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/chats/join/${encodeURIComponent(link)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('joinError').textContent = '';
+                    document.getElementById('joinSuccess').textContent = data.already_member 
+                        ? 'Ви вже учасник цього чату' 
+                        : `Успішно приєдналися до "${data.name}"`;
+                    await loadChats();
+                    setTimeout(closeJoinModal, 2000);
+                } else {
+                    document.getElementById('joinError').textContent = data.error;
+                    document.getElementById('joinSuccess').textContent = '';
+                }
+            } catch (error) {
+                document.getElementById('joinError').textContent = 'Помилка приєднання';
+                document.getElementById('joinSuccess').textContent = '';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Посилання скопійовано!');
+            });
+        }
+
+        function copyInviteLink(link) {
+            navigator.clipboard.writeText(link).then(() => {
+                alert('Посилання скопійовано!');
+            });
+        }
+    </script>
+</body>
+</html>
